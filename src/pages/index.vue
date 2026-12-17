@@ -61,19 +61,19 @@
         >
           <!-- Feed Title / Search & Sort Bar -->
           <div
-            class="-mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-hairline px-4 pb-4 sm:-mx-6 sm:px-6"
+            class="-mx-4 flex items-center justify-between gap-3 border-b border-hairline px-4 pb-4 sm:-mx-6 sm:px-6"
           >
             <h3
-              class="m-0 whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg"
+              class="m-0 shrink-0 whitespace-nowrap text-[15px] font-bold tracking-tight text-ink sm:text-lg"
             >
               {{ year }}년 {{ activeCategory }} 기록
             </h3>
 
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:flex-none sm:gap-2">
               <!-- Search Input -->
-              <div class="relative w-36 sm:w-40">
+              <div class="relative min-w-0 flex-1 sm:w-40 sm:flex-none">
                 <svg
-                  class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                  class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -89,13 +89,13 @@
                   type="search"
                   placeholder="검색"
                   aria-label="제목, 메모, 태그로 검색"
-                  class="h-9 w-full rounded-xl border border-hairline bg-canvas pl-9 pr-9 text-sm text-ink placeholder:text-muted focus:outline-none"
+                  class="h-9 w-full rounded-xl border border-hairline bg-canvas pl-8 pr-7 text-sm sm:pl-9 sm:pr-9 text-ink placeholder:text-muted focus:outline-none"
                 />
                 <button
                   v-if="searchQuery.trim()"
                   type="button"
                   aria-label="검색어 지우기"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:bg-stonewell hover:text-ink"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 sm:right-2.5 text-muted hover:bg-stonewell hover:text-ink"
                   @click="clearSearch"
                 >
                   <svg
@@ -111,12 +111,12 @@
               </div>
 
               <!-- Sort & Direction Controls -->
-              <div class="flex shrink-0 items-center gap-2">
+              <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <label for="sort" class="sr-only">정렬 기준</label>
                 <select
                   id="sort"
                   v-model="sortBy"
-                  class="h-9 rounded-xl border border-hairline bg-canvas px-3 text-xs font-semibold text-ink focus:outline-none"
+                  class="h-9 rounded-xl border border-hairline bg-canvas px-2 text-xs sm:px-3 font-semibold text-ink focus:outline-none"
                 >
                   <option value="rating">별점순</option>
                   <option value="date">날짜순</option>
