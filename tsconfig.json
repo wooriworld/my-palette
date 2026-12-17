@@ -1,0 +1,8 @@
+{
+  "extends": "./.quasar/tsconfig.json",
+  "vueCompilerOptions": {
+    // "vue-router/volar/sfc-typed-router" is excluded: it crashes with vue-tsc 3.4
+    // ("ast.forEachChild is not a function"). Re-add once vue-router fixes it.
+    "plugins": ["vue-router/volar/sfc-route-blocks"]
+  }
+}
