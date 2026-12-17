@@ -2,7 +2,7 @@
   <button
     type="button"
     :aria-pressed="active"
-    class="group flex cursor-pointer flex-col rounded-2xl p-4 text-left shadow-card transition duration-150"
+    class="group flex min-w-0 cursor-pointer flex-col rounded-2xl p-3 text-left sm:p-4 shadow-card transition duration-150"
     :class="active ? 'c-soft' : 'bg-paper hover:-translate-y-0.5 hover:shadow-cardHover'"
     :style="categoryVars(category)"
     @click="emit('select')"
