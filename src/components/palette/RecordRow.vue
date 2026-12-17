@@ -2,16 +2,24 @@
   <article
     class="flex items-center justify-between gap-4 border-b border-hairline/70 py-4 last:border-b-0"
   >
-    <!-- Left: [추천] title | date | badges in one line -->
-    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-      <span v-if="item.rec" :class="[BADGE, 'c-soft c-accent']">
-        <ThumbIcon />
-        <span>추천</span>
-      </span>
-      <span class="text-[15px] font-semibold tracking-tight text-ink">{{ item.title }}</span>
-      <span class="text-xs font-medium text-secondary">{{ item.date }}</span>
-      <span v-if="item.note" :class="[BADGE, 'bg-stonewell text-ink/80']">{{ item.note }}</span>
-      <span v-if="item.tag" :class="[BADGE, 'c-soft c-text']">{{ item.tag }}</span>
+    <!-- Left: mobile = [추천] title / date | badges on two lines; sm+ = all in one line -->
+    <div
+      class="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2.5 sm:gap-y-1"
+    >
+      <div class="flex min-w-0 items-center gap-2 sm:contents">
+        <span v-if="item.rec" :class="[BADGE, 'shrink-0 c-soft c-accent']">
+          <ThumbIcon />
+          <span>추천</span>
+        </span>
+        <span class="min-w-0 text-[15px] font-semibold tracking-tight text-ink">{{
+          item.title
+        }}</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:contents">
+        <span class="text-xs font-medium text-secondary">{{ item.date }}</span>
+        <span v-if="item.note" :class="[BADGE, 'bg-stonewell text-ink/80']">{{ item.note }}</span>
+        <span v-if="item.tag" :class="[BADGE, 'c-soft c-text']">{{ item.tag }}</span>
+      </div>
     </div>
 
     <!-- Right: rating / planned status -->
