@@ -1,1 +1,101 @@
-// app global css
+// app global css (loaded after Quasar's own css)
+
+@tailwind base;
+
+// Quasar's `.flex` also sets `flex-wrap: wrap`; Tailwind's `.flex` does not.
+// Reset it here (before the utilities layer) so `flex-wrap` utilities still win.
+.flex {
+  flex-wrap: nowrap;
+}
+
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #faf8f5;
+  color: #1e1c1a;
+  font-family:
+    'Noto Sans KR',
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Subtle tactile paper grain overlay */
+.paper-texture {
+  background-image: radial-gradient(rgba(30, 28, 26, 0.03) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Hide scrollbar for horizontal year tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Rating reveal animation: bars fill and scores fade in, row by row from top */
+@keyframes barGrow {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--w);
+  }
+}
+@keyframes scoreIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bar-animate {
+  animation: barGrow 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.score-animate {
+  animation: scoreIn 360ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-animate {
+    animation: none;
+    width: var(--w);
+  }
+  .score-animate {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Category point color helpers (driven by --c / --c-soft / --c-border ...) */
+.c-text {
+  color: var(--c-ink);
+}
+.c-accent {
+  color: var(--c-accent);
+}
+.c-bg {
+  background-color: var(--c);
+}
+.c-soft {
+  background-color: var(--c-soft);
+}
