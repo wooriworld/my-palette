@@ -11,126 +11,150 @@
         </div>
       </header>
 
-      <!-- Year Tabs + Category Cards -->
-      <section aria-label="연도 및 카테고리 선택" class="mb-6">
-        <YearTabs v-model="year" :years="years" />
-
-        <!-- 7-Category Summary Bento Grid -->
-        <div
-          class="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <CategoryCard
-            v-for="cat in categories"
-            :key="cat"
-            :category="cat"
-            :rows="yearRows.filter((x) => x.category === cat)"
-            :prev-count="prevCountOf(cat)"
-            :active="activeCategory === cat"
-            @select="selectCategory(cat)"
-          />
-        </div>
-      </section>
-
-      <!-- Feed Controls & Curated Item List -->
-      <section
-        ref="feedEl"
-        aria-label="취향 기록 목록"
-        class="scroll-mt-4 rounded-2xl bg-paper px-4 pb-2 pt-4 shadow-card sm:px-6 sm:pb-3 sm:pt-5"
-        :style="categoryVars(activeCategory)"
+      <!-- Loading / Error -->
+      <div
+        v-if="status !== 'ready'"
+        class="flex flex-col items-center justify-center gap-3 rounded-2xl bg-paper px-4 py-16 text-center shadow-card"
+        role="status"
       >
-        <!-- Feed Title / Search & Sort Bar -->
-        <div
-          class="-mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-hairline px-4 pb-4 sm:-mx-6 sm:px-6"
-        >
-          <h3 class="m-0 whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg">
-            {{ year }}년 {{ activeCategory }} 기록
-          </h3>
+        <template v-if="status === 'error'">
+          <p class="m-0 text-sm font-semibold text-secondary">기록을 불러오지 못했습니다.</p>
+          <p class="m-0 text-xs text-muted">{{ error }}</p>
+          <button
+            type="button"
+            class="mt-1 h-9 rounded-xl border border-hairline bg-canvas px-4 text-xs font-semibold text-ink"
+            @click="reload"
+          >
+            다시 시도
+          </button>
+        </template>
+        <p v-else class="m-0 text-sm font-semibold text-secondary">기록을 불러오는 중…</p>
+      </div>
 
-          <div class="flex items-center gap-2">
-            <!-- Search Input -->
-            <div class="relative w-36 sm:w-40">
-              <svg
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              <input
-                ref="searchInputEl"
-                v-model="searchQuery"
-                type="search"
-                placeholder="검색"
-                aria-label="제목, 메모, 태그로 검색"
-                class="h-9 w-full rounded-xl border border-hairline bg-canvas pl-9 pr-9 text-sm text-ink placeholder:text-muted focus:outline-none"
-              />
-              <button
-                v-if="searchQuery.trim()"
-                type="button"
-                aria-label="검색어 지우기"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:bg-stonewell hover:text-ink"
-                @click="clearSearch"
-              >
+      <template v-else>
+        <!-- Year Tabs + Category Cards -->
+        <section aria-label="연도 및 카테고리 선택" class="mb-6">
+          <YearTabs v-model="year" :years="years" />
+
+          <!-- 7-Category Summary Bento Grid -->
+          <div
+            class="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <CategoryCard
+              v-for="cat in categories"
+              :key="cat"
+              :category="cat"
+              :rows="yearRows.filter((x) => x.category === cat)"
+              :prev-count="prevCountOf(cat)"
+              :active="activeCategory === cat"
+              @select="selectCategory(cat)"
+            />
+          </div>
+        </section>
+
+        <!-- Feed Controls & Curated Item List -->
+        <section
+          ref="feedEl"
+          aria-label="취향 기록 목록"
+          class="scroll-mt-4 rounded-2xl bg-paper px-4 pb-2 pt-4 shadow-card sm:px-6 sm:pb-3 sm:pt-5"
+          :style="categoryVars(activeCategory)"
+        >
+          <!-- Feed Title / Search & Sort Bar -->
+          <div
+            class="-mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-hairline px-4 pb-4 sm:-mx-6 sm:px-6"
+          >
+            <h3
+              class="m-0 whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg"
+            >
+              {{ year }}년 {{ activeCategory }} 기록
+            </h3>
+
+            <div class="flex items-center gap-2">
+              <!-- Search Input -->
+              <div class="relative w-36 sm:w-40">
                 <svg
-                  class="h-3.5 w-3.5"
+                  class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
+                  aria-hidden="true"
                 >
-                  <path d="M18 6 6 18M6 6l12 12" />
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m21 21-4.35-4.35" />
                 </svg>
-              </button>
-            </div>
+                <input
+                  ref="searchInputEl"
+                  v-model="searchQuery"
+                  type="search"
+                  placeholder="검색"
+                  aria-label="제목, 메모, 태그로 검색"
+                  class="h-9 w-full rounded-xl border border-hairline bg-canvas pl-9 pr-9 text-sm text-ink placeholder:text-muted focus:outline-none"
+                />
+                <button
+                  v-if="searchQuery.trim()"
+                  type="button"
+                  aria-label="검색어 지우기"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:bg-stonewell hover:text-ink"
+                  @click="clearSearch"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
 
-            <!-- Sort & Direction Controls -->
-            <div class="flex shrink-0 items-center gap-2">
-              <label for="sort" class="sr-only">정렬 기준</label>
-              <select
-                id="sort"
-                v-model="sortBy"
-                class="h-9 rounded-xl border border-hairline bg-canvas px-3 text-xs font-semibold text-ink focus:outline-none"
-              >
-                <option value="rating">별점순</option>
-                <option value="date">날짜순</option>
-              </select>
+              <!-- Sort & Direction Controls -->
+              <div class="flex shrink-0 items-center gap-2">
+                <label for="sort" class="sr-only">정렬 기준</label>
+                <select
+                  id="sort"
+                  v-model="sortBy"
+                  class="h-9 rounded-xl border border-hairline bg-canvas px-3 text-xs font-semibold text-ink focus:outline-none"
+                >
+                  <option value="rating">별점순</option>
+                  <option value="date">날짜순</option>
+                </select>
 
-              <button
-                type="button"
-                class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-canvas text-sm font-semibold text-ink focus:outline-none"
-                :title="directionLabel"
-                :aria-label="directionLabel"
-                @click="descending = !descending"
-              >
-                {{ descending ? '↓' : '↑' }}
-              </button>
+                <button
+                  type="button"
+                  class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-canvas text-sm font-semibold text-ink focus:outline-none"
+                  :title="directionLabel"
+                  :aria-label="directionLabel"
+                  @click="descending = !descending"
+                >
+                  {{ descending ? '↓' : '↑' }}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Feed List: re-keyed on category click so the reveal animation replays -->
-        <div :key="feedKey" class="flex flex-col">
-          <div
-            v-if="!feedRows.length"
-            class="my-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-hairline bg-canvas px-4 py-12 text-center"
-          >
-            <p class="m-0 text-sm font-semibold text-secondary">조건에 맞는 기록이 없습니다.</p>
+          <!-- Feed List: re-keyed on category click so the reveal animation replays -->
+          <div :key="feedKey" class="flex flex-col">
+            <div
+              v-if="!feedRows.length"
+              class="my-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-hairline bg-canvas px-4 py-12 text-center"
+            >
+              <p class="m-0 text-sm font-semibold text-secondary">조건에 맞는 기록이 없습니다.</p>
+            </div>
+            <RecordRow
+              v-for="(item, i) in feedRows"
+              :key="`${item.title}|${item.date}`"
+              :item="item"
+              :animation-delay="animateFeed ? 280 + Math.min(i * 55, 1100) : null"
+            />
           </div>
-          <RecordRow
-            v-for="(item, i) in feedRows"
-            :key="`${item.title}|${item.date}`"
-            :item="item"
-            :animation-delay="animateFeed ? 280 + Math.min(i * 55, 1100) : null"
-          />
-        </div>
-      </section>
+        </section>
 
-      <!-- Spacer: lets short lists still scroll so the feed title reaches the top -->
-      <div aria-hidden="true" :style="{ height: `${spacerHeight}px` }" />
+        <!-- Spacer: lets short lists still scroll so the feed title reaches the top -->
+        <div aria-hidden="true" :style="{ height: `${spacerHeight}px` }" />
+      </template>
     </div>
 
     <BackToTop />
@@ -140,18 +164,28 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { categories, categoryVars, type Category } from '@/data/categories';
-import { records } from '@/data/records';
 import { compareRecords, matchesQuery, yearOf, type SortBy } from '@/data/utils';
 import BackToTop from '@/components/palette/BackToTop.vue';
 import CategoryCard from '@/components/palette/CategoryCard.vue';
 import LogoMark from '@/components/palette/LogoMark.vue';
 import RecordRow from '@/components/palette/RecordRow.vue';
 import YearTabs from '@/components/palette/YearTabs.vue';
+import { useRecords } from '@/composables/useRecords';
 
-const years = [...new Set(records.map(yearOf))].sort().reverse();
-const earliestYear = years[years.length - 1] ?? '';
+const { records, status, error, reload } = useRecords();
 
-const year = ref(years[0] ?? '2026');
+const years = computed(() => [...new Set(records.value.map(yearOf))].sort().reverse());
+const earliestYear = computed(() => years.value[years.value.length - 1] ?? '');
+
+const year = ref(String(new Date().getFullYear()));
+// 데이터를 불러오면 가장 최근 연도 선택 (현재 연도가 목록에 없을 때)
+watch(
+  years,
+  (list) => {
+    if (list.length && !list.includes(year.value)) year.value = list[0]!;
+  },
+  { immediate: true },
+);
 const activeCategory = ref<Category>('영화');
 const sortBy = ref<SortBy>('rating');
 const descending = ref(true);
@@ -162,7 +196,7 @@ const animateFeed = ref(false);
 const feedKey = ref(0);
 watch([year, sortBy, descending, searchQuery], () => (animateFeed.value = false));
 
-const yearRows = computed(() => records.filter((x) => yearOf(x) === year.value));
+const yearRows = computed(() => records.value.filter((x) => yearOf(x) === year.value));
 
 const feedRows = computed(() =>
   yearRows.value
@@ -182,9 +216,9 @@ const directionLabel = computed(() =>
 
 function prevCountOf(cat: Category): number | null {
   const prevYear = String(Number(year.value) - 1);
-  const hasPrev = years.includes(prevYear) || Number(prevYear) >= Number(earliestYear);
+  const hasPrev = years.value.includes(prevYear) || Number(prevYear) >= Number(earliestYear.value);
   if (!hasPrev) return null;
-  return records.filter((x) => yearOf(x) === prevYear && x.category === cat).length;
+  return records.value.filter((x) => yearOf(x) === prevYear && x.category === cat).length;
 }
 
 const feedEl = ref<HTMLElement | null>(null);
