@@ -1,0 +1,2 @@
+# 줄바꿈을 LF로 통일 (.editorconfig와 동일, core.autocrlf 설정과 무관)
+* text=auto eol=lf
