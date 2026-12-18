@@ -1,9 +1,18 @@
-export const categories = ['영화', '시리즈', '콘서트', '전시', '책', '식당', '여행'] as const;
+export const categories = [
+  '영화',
+  '시리즈',
+  '콘서트',
+  '전시',
+  '책',
+  '식당',
+  '여행',
+  '배움',
+] as const;
 
 export type Category = (typeof categories)[number];
 
 /** Categories whose summary card shows top tags instead of top recommendations */
-export const TAG_CATEGORIES: readonly Category[] = ['콘서트', '전시', '여행'];
+export const TAG_CATEGORIES: readonly Category[] = ['콘서트', '전시', '여행', '배움'];
 
 export interface CategoryColors {
   /** 파스텔 포인트 (점·아이콘 배경) */
@@ -20,7 +29,7 @@ export interface CategoryColors {
   border: string;
 }
 
-// 무지개 7색 (빨·주·노·초·파·남·보), 따뜻한 파스텔 톤
+// 무지개 7색 (빨·주·노·초·파·남·보) + 배움(웜 브라운), 따뜻한 파스텔 톤
 export const categoryColors: Record<Category, CategoryColors> = {
   영화: {
     color: '#EE9FA0',
@@ -77,6 +86,14 @@ export const categoryColors: Record<Category, CategoryColors> = {
     vivid: '#C547A3',
     soft: '#FEEEF8',
     border: '#F3CEE5',
+  },
+  배움: {
+    color: '#C9B29B',
+    ink: '#5E4A38',
+    accent: '#8F6C4E',
+    vivid: '#A0683A',
+    soft: '#F8F2EC',
+    border: '#E6D8CA',
   },
 };
 

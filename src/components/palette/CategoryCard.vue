@@ -104,7 +104,7 @@ const count = computed(() => props.rows.length);
 
 /** Year-over-year delta; null hides the indicator (placeholder keeps header height) */
 const diff = computed(() => {
-  if (props.prevCount === null || (count.value === 0 && props.prevCount === 0)) return null;
+  if (props.prevCount === null) return null;
   return count.value - props.prevCount;
 });
 
