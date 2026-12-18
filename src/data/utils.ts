@@ -32,12 +32,3 @@ export function compareRecords(
   }
   return 0;
 }
-
-export function matchesQuery(item: PaletteRecord, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return [item.title, item.note, item.tag ?? '', item.date, item.category]
-    .join(' ')
-    .toLowerCase()
-    .includes(q);
-}

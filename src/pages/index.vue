@@ -59,7 +59,7 @@
           class="scroll-mt-4 rounded-2xl bg-paper px-4 pb-2 pt-4 shadow-card sm:px-6 sm:pb-3 sm:pt-5"
           :style="categoryVars(activeCategory)"
         >
-          <!-- Feed Title / Search & Sort Bar -->
+          <!-- Feed Title / Sort Bar -->
           <div
             class="-mx-4 flex items-center justify-between gap-3 border-b border-hairline px-4 pb-4 sm:-mx-6 sm:px-6"
           >
@@ -70,46 +70,6 @@
             </h3>
 
             <div class="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:flex-none sm:gap-2">
-              <!-- Search Input -->
-              <div class="relative min-w-0 flex-1 sm:w-40 sm:flex-none">
-                <svg
-                  class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m21 21-4.35-4.35" />
-                </svg>
-                <input
-                  ref="searchInputEl"
-                  v-model="searchQuery"
-                  type="search"
-                  placeholder="검색"
-                  aria-label="제목, 메모, 태그로 검색"
-                  class="h-9 w-full rounded-xl border border-hairline bg-canvas pl-8 pr-7 text-sm sm:pl-9 sm:pr-9 text-ink placeholder:text-muted focus:outline-none"
-                />
-                <button
-                  v-if="searchQuery.trim()"
-                  type="button"
-                  aria-label="검색어 지우기"
-                  class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 sm:right-2.5 text-muted hover:bg-stonewell hover:text-ink"
-                  @click="clearSearch"
-                >
-                  <svg
-                    class="h-3.5 w-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M18 6 6 18M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
               <!-- Sort & Direction Controls -->
               <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <label for="sort" class="sr-only">정렬 기준</label>
@@ -164,7 +124,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { categories, categoryVars, type Category } from '@/data/categories';
-import { compareRecords, matchesQuery, yearOf, type SortBy } from '@/data/utils';
+import { compareRecords, yearOf, type SortBy } from '@/data/utils';
 import BackToTop from '@/components/palette/BackToTop.vue';
 import CategoryCard from '@/components/palette/CategoryCard.vue';
 import LogoMark from '@/components/palette/LogoMark.vue';
@@ -189,18 +149,17 @@ watch(
 const activeCategory = ref<Category>('영화');
 const sortBy = ref<SortBy>('rating');
 const descending = ref(true);
-const searchQuery = ref('');
 
 /** Bars animate only right after a category card is clicked */
 const animateFeed = ref(false);
 const feedKey = ref(0);
-watch([year, sortBy, descending, searchQuery], () => (animateFeed.value = false));
+watch([year, sortBy, descending], () => (animateFeed.value = false));
 
 const yearRows = computed(() => records.value.filter((x) => yearOf(x) === year.value));
 
 const feedRows = computed(() =>
   yearRows.value
-    .filter((x) => x.category === activeCategory.value && matchesQuery(x, searchQuery.value))
+    .filter((x) => x.category === activeCategory.value)
     .sort((a, b) => compareRecords(a, b, sortBy.value, descending.value)),
 );
 
@@ -222,7 +181,6 @@ function prevCountOf(cat: Category): number | null {
 }
 
 const feedEl = ref<HTMLElement | null>(null);
-const searchInputEl = ref<HTMLInputElement | null>(null);
 const spacerHeight = ref(0);
 
 /** 목록이 짧아도 제목이 화면 맨 위까지 올라갈 수 있게 아래 여백 확보 */
@@ -240,11 +198,6 @@ async function selectCategory(cat: Category) {
   updateFeedSpacer();
   await nextTick();
   feedEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function clearSearch() {
-  searchQuery.value = '';
-  searchInputEl.value?.focus();
 }
 
 onMounted(() => window.addEventListener('resize', updateFeedSpacer));
