@@ -34,7 +34,12 @@
       <template v-else>
         <!-- Year Tabs + Category Cards -->
         <section aria-label="연도 및 카테고리 선택" class="mb-6">
-          <YearTabs v-model="year" :years="years" />
+          <YearTabs
+            v-model="year"
+            :years="years"
+            :planned-count="planned.length"
+            @open-upcoming="upcomingOpen = true"
+          />
 
           <!-- 7-Category Summary Bento Grid -->
           <div
@@ -117,6 +122,7 @@
       </template>
     </div>
 
+    <UpcomingModal v-model="upcomingOpen" :items="planned" />
     <BackToTop />
   </div>
 </template>
@@ -129,10 +135,16 @@ import BackToTop from '@/components/palette/BackToTop.vue';
 import CategoryCard from '@/components/palette/CategoryCard.vue';
 import LogoMark from '@/components/palette/LogoMark.vue';
 import RecordRow from '@/components/palette/RecordRow.vue';
+import UpcomingModal from '@/components/palette/UpcomingModal.vue';
 import YearTabs from '@/components/palette/YearTabs.vue';
 import { useRecords } from '@/composables/useRecords';
 
-const { records, status, error, reload } = useRecords();
+const { records: allRecords, status, error, reload } = useRecords();
+
+// 예정 항목은 "예정" 팝업에만 보여주고, 연도별 기록·건수에서는 제외
+const planned = computed(() => allRecords.value.filter((x) => x.planned));
+const records = computed(() => allRecords.value.filter((x) => !x.planned));
+const upcomingOpen = ref(false);
 
 const years = computed(() => [...new Set(records.value.map(yearOf))].sort().reverse());
 const earliestYear = computed(() => years.value[years.value.length - 1] ?? '');
